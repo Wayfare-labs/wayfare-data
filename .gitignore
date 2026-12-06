@@ -1,0 +1,17 @@
+# Built binaries and test output
+/bin/
+*.test
+*.out
+coverage.*
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+
+# Python caches (analysis/ is planned)
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+.venv/
