@@ -42,7 +42,7 @@ The need, as observed on 2026-12-06 at core `main` `5c6f4fe` and branch
 - `corecheck.Verify` is not implemented, so `make test` fails on one test.
 - The core has no tags, so it is pinned by commit.
 - Whether the reference rates inside the records may be redistributed is
-  undecided.
+  undecided ([docs/human-steps.md](docs/human-steps.md)).
 
 ## Quick start
 
