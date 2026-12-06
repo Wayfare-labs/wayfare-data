@@ -25,6 +25,9 @@ The need, as observed on 2026-12-06 at core `main` `5c6f4fe` and branch
 - The core keeps at most 366 records per corridor in `data/`
   (`runstore.MaxWindow`); older ones are dropped from the file.
 
+The commands behind these counts are in the
+[session note](docs/sessions/2026-12-06-m0-scaffold.md).
+
 ## What it is not
 
 - Not a measurement system. It will never call Horizon or produce a record.
