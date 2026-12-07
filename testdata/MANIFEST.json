@@ -1,0 +1,22 @@
+{
+  "files": [
+    {
+      "path": "core-window-synthetic/TEST-DERIVATIVE.ndjson",
+      "source": "synthetic: internal/corecheck/fixtures_test.go, sealed with the pinned core",
+      "date": "2026-12-07",
+      "sha256": "e97d7ced9f9b04efc72dffb947e29cce4edf61427db0697c26ed5ccc9aff3516"
+    },
+    {
+      "path": "core-window-synthetic/TEST-NOMARKET.ndjson",
+      "source": "synthetic: internal/corecheck/fixtures_test.go, sealed with the pinned core",
+      "date": "2026-12-07",
+      "sha256": "ab0c1dd7d3c7d2723bbd0d0eebea9663ce565f6fca9ebbe05870625df78e075a"
+    },
+    {
+      "path": "core-window-synthetic/TEST-PRICED.ndjson",
+      "source": "synthetic: internal/corecheck/fixtures_test.go, sealed with the pinned core",
+      "date": "2026-12-07",
+      "sha256": "002b8338dfc9ce065a872d7549a93a8d13ef05ed94206dbdbc5020626afb2778"
+    }
+  ]
+}
