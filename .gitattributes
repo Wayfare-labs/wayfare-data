@@ -1,0 +1,3 @@
+# Hash-checked bytes: git must never convert line endings in these.
+testdata/** -text
+archive/** -text
