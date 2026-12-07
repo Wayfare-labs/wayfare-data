@@ -1,6 +1,7 @@
 # Steps only the maintainer can take
 
-In order of urgency. State as of 2026-12-06.
+In order of urgency. State as of 2026-12-07. Step 4 decides whether the archive can exist in its planned
+form.
 
 ## 1. Back up the measurement branch now
 
@@ -22,7 +23,7 @@ been verified. The core's workflow adopts from that branch, so coordinate any
 change to it.
 
 **Deadline:** a corridor file is cut to 366 records on the sweep that takes it to
-367. The longest has 145, so 222 more records remain. No date is estimated here.
+367. The estimate of when is in [ADR 0002](adr/0002-record-identity-and-rotation.md).
 
 ## 2. Repository settings (needed before the first ingest)
 
@@ -41,12 +42,17 @@ The repository `Wayfare-labs/wayfare-data` exists. Still to do:
 Choose a core commit and tag it (for example `v0.1.0`), so the pin in `go.mod`
 can name a tag. Until then the pseudo-version stays.
 
-## 4. Decide whether the reference rates may be republished
+## 4. Settle the rate licence (blocks the first ingest)
 
-Records carry mid rates from third-party providers. According to the core's
-`docs/reference-providers.md`, one provider's free-plan page does not address
-redistribution. VERIFY: not re-read since the build brief was written. Decide, or
-ask the provider, before records are published here.
+ExchangeRate-API's terms forbid redistributing its data and its open endpoint
+requires attribution. This affects the core today, not only this repository: its
+public branches carry the mid rates, and its snapshots carry whole responses.
+See [licensing.md](licensing.md).
+
+1. Send the request at the end of that page, or decide another way
+   ([ADR 0005](adr/0005-provider-rates.md)).
+2. In the core, consider adding the required attribution link and correcting the
+   attribution column in `docs/reference-providers.md`.
 
 ## 5. Choose a private channel for security reports
 
