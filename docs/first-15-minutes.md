@@ -1,5 +1,10 @@
 # First contribution
 
+Every command in sections 1 to 3, and `make lint`, was run on 2026-12-07 on a
+fresh clone of commit `fc530a0` with empty Go caches, starting from Go 1.22.2 on
+Linux. The run, downloads included, took 154 seconds. Other systems have not been
+tried.
+
 From a clean clone to a checked change. You need Git, Make and Go 1.22 or newer.
 `go.mod` asks for Go 1.27.4, and Go fetches it on first use unless you have set
 `GOTOOLCHAIN=local`.
