@@ -62,6 +62,10 @@ make test
 make verify  # checks the synthetic chains; DIR=path checks your own
 ```
 
+What the verifier checks is listed in
+[docs/archive-format.md](docs/archive-format.md), and what it cannot defend
+against in the [threat model](docs/threat-model.md).
+
 ## Relation to the core
 
 [Wayfare-labs/wayfare](https://github.com/Wayfare-labs/wayfare) takes the

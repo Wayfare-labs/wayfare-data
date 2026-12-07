@@ -83,6 +83,9 @@ may not be redistributed.
 "Maintainer" means a mistake there could make a bad archive look good. Proposals
 are welcome as issues.
 
+Before changing anything that reads input or runs in CI, read the
+[threat model](threat-model.md).
+
 ## What to work on
 
 No issues are open yet. A proposed backlog is planned. Until then, open an issue
