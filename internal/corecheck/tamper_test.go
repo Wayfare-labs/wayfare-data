@@ -3,12 +3,15 @@ package corecheck_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Wayfare-labs/wayfare/runstore"
 
@@ -228,4 +231,36 @@ func FuzzInspect(f *testing.F) {
 			t.Fatalf("passed with %d chains", len(chains))
 		}
 	})
+}
+
+// A record stamped before its predecessor still verifies, and is reported.
+func TestEarlierTimestampIsReported(t *testing.T) {
+	dir := t.TempDir()
+	prev := runstore.GenesisPrevHash
+	var out bytes.Buffer
+	for i, hour := range []int{6, 0, 12} {
+		r := runstore.Record{
+			Version: runstore.Version, Seq: int64(i + 1), Corridor: "TEST-FIXTURE", PrevHash: prev,
+			RecordedAt: time.Date(2026, 1, 1, hour, 0, 0, 0, time.UTC),
+		}
+		if err := r.Seal(); err != nil {
+			t.Fatal(err)
+		}
+		line, err := json.Marshal(&r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out.Write(append(line, '\n'))
+		prev = r.Hash
+	}
+	if err := os.WriteFile(filepath.Join(dir, "TEST-FIXTURE.ndjson"), out.Bytes(), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	chains, err := corecheck.Inspect(context.Background(), dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := chains[0].EarlierThanPrevious; !slices.Equal(got, []int64{2}) {
+		t.Fatalf("reported %v, want [2]", got)
+	}
 }
