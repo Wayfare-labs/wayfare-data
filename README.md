@@ -11,8 +11,8 @@ check it.
 schedule and writes each result into a hash-chained file per corridor. This
 repository is meant to keep a public, append-only copy of those records, with
 tooling to verify it, report its gaps and count how many observations it holds.
-All of that is planned. At this commit the repository holds a scaffold and one
-failing test.
+At this commit only the verifier exists: `wfdata verify` checks a directory of
+chain files. The archive, the ingest and the reports are planned.
 
 The need, as observed on 2026-12-06 at core `main` `5c6f4fe` and branch
 `automation/measure` `f870473`:
@@ -41,11 +41,13 @@ The commands behind these counts are in the
 
 ## Limitations today
 
-- No archive, no ingest, no command-line tool.
-- `corecheck.Verify` is not implemented, so `make test` fails on one test.
+- No archive and no ingest.
+- A pass from `wfdata verify` cannot show that records were cut from the end of
+  a chain.
+- Test chains are synthetic. Real records are not committed, because they carry
+  rates from a provider whose terms forbid redistribution
+  ([docs/human-steps.md](docs/human-steps.md)).
 - The core has no tags, so it is pinned by commit.
-- Whether the reference rates inside the records may be redistributed is
-  undecided ([docs/human-steps.md](docs/human-steps.md)).
 
 ## Quick start
 
@@ -56,7 +58,8 @@ older Go downloads it.
 git clone https://github.com/Wayfare-labs/wayfare-data.git
 cd wayfare-data
 go build ./...
-make test    # expected to fail: TestVerifyRejectsTamperedChain
+make test
+make verify  # checks the synthetic chains; DIR=path checks your own
 ```
 
 ## Relation to the core
@@ -68,8 +71,8 @@ code rather than a second implementation of it.
 
 ## Contributing
 
-Contributions are not open yet. A first-contribution guide is planned for after
-the verifier exists.
+Start with [docs/first-15-minutes.md](docs/first-15-minutes.md): clone, run the
+tests, break a chain and see it rejected, then how to send a change.
 
 ## Licence
 
