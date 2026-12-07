@@ -1,4 +1,4 @@
-.PHONY: build test lint verify
+.PHONY: build test lint verify fixtures
 
 build:
 	go build ./...
@@ -11,8 +11,13 @@ lint:
 	if [ -n "$$unformatted" ]; then echo "gofmt needed:"; echo "$$unformatted"; exit 1; fi
 	go vet ./...
 
-# There is no archive and no verifier yet. This fails rather than report success
-# for a check that did not happen.
+# Check any directory of chain files: make verify DIR=path
+DIR ?= testdata/core-window-synthetic
+
 verify:
-	@echo "verify: not implemented, nothing was checked" >&2
-	@exit 2
+	go build -o bin/wfdata ./cmd/wfdata
+	./bin/wfdata verify $(DIR)
+
+# Rewrites the synthetic fixtures. Never run by CI.
+fixtures:
+	go test -count=1 -run TestUpdateFixtures ./internal/corecheck/ -update
