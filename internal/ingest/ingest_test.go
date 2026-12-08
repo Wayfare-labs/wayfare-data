@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"maps"
 	"os"
@@ -333,7 +334,11 @@ func TestIngestHandlesMixedVersions(t *testing.T) {
 func TestIngestRejectsUnknownRecordVersion9(t *testing.T) {
 	c, to := newCore(t), newArchive(t)
 	c.append(t, corridor, 1)
-	data := bytes.Replace(read(t, c.file(corridor)), []byte(`{"version":6,`), []byte(`{"version":9,`), 1)
+	written := read(t, c.file(corridor))
+	data := bytes.Replace(written, fmt.Appendf(nil, `{"version":%d,`, runstore.Version), []byte(`{"version":9,`), 1)
+	if bytes.Equal(data, written) {
+		t.Fatal("the version was not altered")
+	}
 	if err := os.WriteFile(c.file(corridor), data, 0o644); err != nil {
 		t.Fatal(err)
 	}
