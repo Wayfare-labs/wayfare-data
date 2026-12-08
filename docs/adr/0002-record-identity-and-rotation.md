@@ -1,6 +1,6 @@
 # ADR 0002: what a record is once the core rotates its chain
 
-Status: **draft**. The rule is to be settled and tested when the ingest is built.
+Status: **accepted** on 2026-12-08, implemented in `internal/ingest`.
 
 ## Context
 
@@ -12,16 +12,53 @@ hash in its file.
 
 So a record's `hash` is not a lasting name for it.
 
-## Proposed rule
+## Decision
 
-A record is identified by corridor, `seq` and its content with `prev_hash` and
-`hash` blanked. The archive copies lines unchanged until the core rotates, and
-afterwards seals new records onto its own tip with the core's `Seal`.
+1. A record is identified by corridor and `seq`. Two copies are the same record
+   if every field but `prev_hash` and `hash` is equal.
+2. A source that disagrees with an archived record stops the whole run. Nothing
+   is overwritten and no corridor is written.
+3. Only records above the archive's newest `seq` are added.
+4. A new record whose `prev_hash` is the archive's newest hash is copied byte for
+   byte. Otherwise it is sealed onto that hash with the core's `Seal`.
+5. If the source begins above the next expected `seq`, the missing numbers are
+   written to provenance as a gap and a new chain directory is started.
 
-The step this rests on is that the core's `ComputeHash` reproduces a stored hash
-from a stored record. On 2026-12-07 it did for all 993 records at
-`automation/measure` `67f814f`, since `wfdata verify` passed and it checks
-exactly that.
+Rule 4 needs no test for "has the core rotated". Before rotation records link and
+are copied; after it they do not and are re-sealed. Provenance records both
+hashes either way.
+
+## Rejected
+
+- Copying the core's re-sealed window over the archive: rewrites history.
+- Detecting rotation first and switching mode: a second rule that can disagree
+  with the linking one.
+- Keeping one chain across a gap: a verifier could not tell the gap from a
+  removed record.
+
+## Evidence
+
+Tests in `internal/ingest`, built with the core's own `Append` and `Rotate`:
+`TestIngestAfterCoreRotationResealsInArchiveTerms`,
+`TestIngestRecordsGapWhenWindowBeginsAboveTip`,
+`TestIngestStopsOnContentMismatchSameSeq`, `FuzzIngestAcrossRotations`.
+`TestResealReproducesTheCoresBytes` in `internal/corecheck` shows that sealing a
+record onto its own predecessor changes nothing.
+
+Rehearsed locally on 2026-12-08 on real data, nothing published:
+
+| Input | Result |
+|---|---|
+| `f870473`, then `67f814f`, then `bc76f49` | 988, 5, 15 records added; all 8 chain files identical to `bc76f49` |
+| `bc76f49` rotated to 100 records, over an archive of `f870473` | 20 added, all re-sealed, no gap |
+| the same rotated to 2 records | 10 added to `chain-0002`, 5 gaps declared |
+
+## Limit of rule 1
+
+Corridor and `seq` are not unique across the core's refs. USDC-NGNT `seq` 1 on
+`main` and on `automation/measure` are different records
+([findings](../findings-for-core.md)). The archive keeps the first it sees and
+refuses the other.
 
 ## When the first rotation is due
 
