@@ -1,4 +1,5 @@
-// Command wfdata checks copies of Wayfare run stores.
+// Command wfdata checks copies of Wayfare run stores and keeps an archive of
+// them.
 package main
 
 import (
@@ -19,10 +20,15 @@ const (
 	exitUnknown = 2
 )
 
-const usage = `usage: wfdata verify DIR...
+const usage = `usage:
+  wfdata verify DIR...
+      Verify every chain file in each DIR. Subdirectories are not searched.
+  wfdata verify-archive [-previous DIR] ARCHIVE
+      Verify a whole archive; with -previous, also that it only adds to DIR.
+  wfdata ingest -archive DIR (-source DIR | -git REPO [-ref REF]...) [-dry-run]
+      Add new records to an archive.
 
-Verifies every chain file in each DIR. Subdirectories are not searched.
-Exit status: 0 all verified, 1 a chain failed, 2 nothing could be checked.
+Exit status: 0 success, 1 a check failed, 2 nothing could be checked.
 `
 
 func main() {
@@ -30,6 +36,14 @@ func main() {
 }
 
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	if len(args) > 0 {
+		switch args[0] {
+		case "verify-archive":
+			return runVerifyArchive(ctx, args[1:], stdout, stderr)
+		case "ingest":
+			return runIngest(ctx, args[1:], stdout, stderr)
+		}
+	}
 	if len(args) < 2 || args[0] != "verify" {
 		fmt.Fprint(stderr, usage)
 		return exitUnknown
