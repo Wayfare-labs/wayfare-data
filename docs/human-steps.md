@@ -1,6 +1,6 @@
 # Steps only the maintainer can take
 
-In order of urgency. State as of 2026-12-07. Step 4 decides whether the archive can exist in its planned
+In order of urgency. State as of 2026-12-08. Step 4 decides whether the archive can exist in its planned
 form.
 
 ## 1. Back up the measurement branch now
@@ -11,8 +11,8 @@ reachable. In a clone of the core:
 
 ```sh
 git fetch origin automation/measure
-git tag measure-backup-2026-12-06 f87047358eb23f80154a611c2f33cfa990f8ab89
-git push origin measure-backup-2026-12-06
+git tag measure-backup-2026-12-08 bc76f498eda3fe8f36a066c6217dd270394ced39
+git push origin measure-backup-2026-12-08
 ```
 
 No core workflow at `5c6f4fe` triggers on a tag push. This is a stopgap and does
@@ -57,6 +57,12 @@ See [licensing.md](licensing.md).
 ## 5. Choose a private channel for security reports
 
 For example GitHub private vulnerability reporting. `SECURITY.md` will name it.
+
+## 6. Look at the NGNT records in the core
+
+`main` and `automation/measure` disagree about USDC-NGNT `seq` 1, and NGNT has had
+no record since 2026-10-20 ([findings](findings-for-core.md), 1 and 2). If the
+measurement branch is ever removed, the ingest would refuse `main` on this record.
 
 ## Later
 
