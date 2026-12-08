@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -80,9 +81,10 @@ func syntheticChain(t *testing.T, corridor, integrity, lossPct string) []byte {
 func buildFixtures(t *testing.T) map[string][]byte {
 	t.Helper()
 	return map[string][]byte{
-		"TEST-DERIVATIVE.ndjson": syntheticChain(t, "TEST-DERIVATIVE", "DERIVATIVE", "2.50"),
-		"TEST-NOMARKET.ndjson":   syntheticChain(t, "TEST-NOMARKET", "NO-MARKET", ""),
-		"TEST-PRICED.ndjson":     syntheticChain(t, "TEST-PRICED", "DIRECT", "1.00"),
+		fixtureDir + "/TEST-DERIVATIVE.ndjson": syntheticChain(t, "TEST-DERIVATIVE", "DERIVATIVE", "2.50"),
+		fixtureDir + "/TEST-NOMARKET.ndjson":   syntheticChain(t, "TEST-NOMARKET", "NO-MARKET", ""),
+		fixtureDir + "/TEST-PRICED.ndjson":     syntheticChain(t, "TEST-PRICED", "DIRECT", "1.00"),
+		shapeFile:                              fullRecord(t),
 	}
 }
 
@@ -95,26 +97,32 @@ func TestUpdateFixtures(t *testing.T) {
 	if !*update {
 		t.Skip("run with -update to rewrite testdata")
 	}
+	// A fixture whose bytes did not change keeps the date it was first made.
+	dates := map[string]manifestFile{}
+	if _, err := os.Stat(filepath.Join(testdata, "MANIFEST.json")); err == nil {
+		for _, f := range readManifest(t).Files {
+			dates[f.Path] = f
+		}
+	}
 	var m manifest
-	if err := os.MkdirAll(filepath.Join(testdata, fixtureDir), 0o755); err != nil {
-		t.Fatal(err)
-	}
 	built := buildFixtures(t)
-	names := make([]string, 0, len(built))
-	for name := range built {
-		names = append(names, name)
-	}
-	slices.Sort(names)
-	for _, name := range names {
-		path := fixtureDir + "/" + name
-		if err := os.WriteFile(filepath.Join(testdata, path), built[name], 0o644); err != nil {
+	for _, path := range slices.Sorted(maps.Keys(built)) {
+		full := filepath.Join(testdata, path)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
 			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, built[path], 0o644); err != nil {
+			t.Fatal(err)
+		}
+		date := time.Now().UTC().Format(time.DateOnly)
+		if old, ok := dates[path]; ok && old.SHA256 == sum(built[path]) {
+			date = old.Date
 		}
 		m.Files = append(m.Files, manifestFile{
 			Path:   path,
-			Source: "synthetic: internal/corecheck/fixtures_test.go, sealed with the pinned core",
-			Date:   time.Now().UTC().Format(time.DateOnly),
-			SHA256: sum(built[name]),
+			Source: "synthetic: internal/corecheck tests, sealed with the pinned core",
+			Date:   date,
+			SHA256: sum(built[path]),
 		})
 	}
 	data, err := json.MarshalIndent(m, "", "  ")
@@ -174,7 +182,7 @@ func TestFixturesMatchManifest(t *testing.T) {
 // the fixtures stops matching the committed bytes.
 func TestPinnedCoreStillWritesTheSameBytes(t *testing.T) {
 	for name, want := range buildFixtures(t) {
-		got, err := os.ReadFile(filepath.Join(testdata, fixtureDir, name))
+		got, err := os.ReadFile(filepath.Join(testdata, name))
 		if err != nil {
 			t.Fatal(err)
 		}
