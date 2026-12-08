@@ -236,3 +236,19 @@ func FuzzProvenance(f *testing.F) {
 		}
 	})
 }
+
+// A change to history that leaves the archive valid by itself.
+func TestRewrittenProvenanceIsCaughtAgainstAnEarlierCopy(t *testing.T) {
+	before, after := valid(t), valid(t)
+	data := bytes.ReplaceAll(get(t, after, provFile), []byte("2026-01-02T"), []byte("2025-01-02T"))
+	put(t, after, provFile, data)
+	if err := archive.WriteManifest(context.Background(), after); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := archive.Verify(context.Background(), after); err != nil {
+		t.Fatalf("expected the rewritten archive to verify on its own: %v", err)
+	}
+	if err := archive.AppendOnly(before, after); err == nil {
+		t.Fatal("rewrite passed the append-only check")
+	}
+}

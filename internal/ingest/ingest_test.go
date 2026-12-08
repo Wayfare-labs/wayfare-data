@@ -447,3 +447,17 @@ func TestSourceFilesAreRefusedNotSkipped(t *testing.T) {
 		t.Errorf("empty source: got %v", err)
 	}
 }
+
+func TestOversizedSourceFileIsRefusedUnread(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, corridor+".ndjson")
+	if err := os.WriteFile(path, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Truncate(path, 64<<20+1); err != nil { // sparse
+		t.Fatal(err)
+	}
+	if _, err := ingest.FromDir(dir); err == nil || !strings.Contains(err.Error(), "over the") {
+		t.Fatalf("got %v", err)
+	}
+}
