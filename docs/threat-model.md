@@ -2,7 +2,8 @@
 
 Draft. Statuses are the maintainer's to change.
 
-Last verified against commit `7c81bb2` on 2026-12-08.
+Last verified against commit `7c81bb2` on 2026-12-08; rows T-S2 and T-S4
+against `5e23138` the same day.
 
 ## 1. Scope and what is protected
 
@@ -85,8 +86,9 @@ to `internal/corecheck/corecheck.go` unless another file is named. Tests are in
 | T-I5 | An interrupted ingest leaves a half-written archive | crash, full disk | 1 | Medium | Low | built and checked in a staging copy, then swapped in; a damaged archive is not built on | `TestIngestRefusesToBuildOnADamagedArchive`; no test interrupts the swap | partially-mitigated |
 | T-I6 | The clone given to `-git` carries configuration that runs programs | supplier of a clone | 3 | High | Very low: only plumbing commands are used, on a clone the operator made | none beyond the choice of commands | none | accepted |
 | T-S1 | A pinned module or action is replaced upstream | upstream account holder | 2, 3 | High | Low | `go.sum`; actions pinned by commit | `go mod verify` (job `build-and-test`), `TestWorkflowsArePinnedAndUnprivileged` | mitigated |
-| T-S2 | The pinned core commit itself verifies wrongly or is malicious | writer to the core | 2 | High | Low: same maintainer | pinned by commit; invented chains must rebuild to identical bytes | `TestPinnedCoreStillWritesTheSameBytes` | partially-mitigated: detects encoding changes, not a weaker check |
+| T-S2 | The pinned core commit itself verifies wrongly or is malicious | writer to the core | 2 | High | Low: same maintainer | pinned by commit; fixtures, one with every field filled, must rebuild to identical bytes; the core's command must still reject an altered chain | `TestPinnedCoreStillWritesTheSameBytes`, `TestDriftCoreCommand` (root) | partially-mitigated: detects encoding changes and one tamper case, not every weaker check |
 | T-S3 | `govulncheck` is fetched at run time and runs repository code in CI | upstream | 3 | Low: job is read-only | Low | exact version, checked by the Go checksum database | none | accepted |
+| T-S4 | The core changes after the pin and nobody notices until records stop being accepted | core maintainer, by accident | 1 | High: preservation stops | Medium: the core changes often | `make drift` (`scripts/drift.sh`) shows it when run by hand; the ingest refuses what it does not understand | `TestIngestRejectsUnknownRecordVersion9` (`internal/ingest`) for the refusal; nothing schedules the drift run | open |
 | T-C1 | A pull request weakens a test or workflow and merges | malicious contributor | 2, 3 | High | Medium without review rules | none yet: no `CODEOWNERS`, no ruleset; the policy tests can be edited in the same pull request | none | open |
 | T-C2 | A fork's pull request reads secrets or writes the repository | malicious contributor | 3 | High | Low | `pull_request` only, `contents: read`, no secrets | `TestWorkflowsArePinnedAndUnprivileged` | mitigated |
 | T-R1 | History on `main` is rewritten, so a published record can be disowned | token or maintainer account holder | 1 | High | Low | none: no branch ruleset | none | open |
