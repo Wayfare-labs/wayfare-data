@@ -1,4 +1,4 @@
-.PHONY: build test lint verify fixtures
+.PHONY: build test lint verify fixtures drift
 
 build:
 	go build ./...
@@ -21,3 +21,7 @@ verify:
 # Rewrites the synthetic fixtures. Never run by CI.
 fixtures:
 	go test -count=1 -run TestUpdateFixtures ./internal/corecheck/ -update
+
+# Test against another core version without moving the pin: make drift REF=main
+drift:
+	scripts/drift.sh $(REF)
