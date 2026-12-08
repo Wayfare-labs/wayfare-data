@@ -2,6 +2,8 @@ package wayfaredata_test
 
 import (
 	"bytes"
+	"go/parser"
+	"go/token"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -77,5 +79,34 @@ func TestNoRealRecordsCommitted(t *testing.T) {
 	}
 	if checked == 0 {
 		t.Fatal("no data files were checked")
+	}
+}
+
+// Hashing and verification stay the core's own code, reached through one
+// package. Tests may import the core to build inputs.
+func TestOnlyCorecheckImportsTheCore(t *testing.T) {
+	checked := 0
+	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || filepath.Ext(path) != ".go" || strings.HasSuffix(path, "_test.go") {
+			return err
+		}
+		f, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.ImportsOnly)
+		if err != nil {
+			return err
+		}
+		checked++
+		for _, imp := range f.Imports {
+			if strings.HasPrefix(imp.Path.Value, `"github.com/Wayfare-labs/wayfare/`) &&
+				filepath.ToSlash(filepath.Dir(path)) != "internal/corecheck" {
+				t.Errorf("%s imports the core directly: %s", path, imp.Path.Value)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if checked == 0 {
+		t.Fatal("no Go files were checked")
 	}
 }
