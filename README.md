@@ -72,7 +72,8 @@ against in the [threat model](docs/threat-model.md).
 [Wayfare-labs/wayfare](https://github.com/Wayfare-labs/wayfare) takes the
 measurements and defines the record format. This repository imports the core's
 `runstore` package, so that hashing and chain verification are the core's own
-code rather than a second implementation of it.
+code rather than a second implementation of it. What is relied on, and which test
+watches it, is in the [contract](docs/contract-with-wayfare.md).
 
 ## Contributing
 

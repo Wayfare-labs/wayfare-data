@@ -64,6 +64,12 @@ For example GitHub private vulnerability reporting. `SECURITY.md` will name it.
 no record since 2026-10-20 ([findings](findings-for-core.md), 1 and 2). If the
 measurement branch is ever removed, the ingest would refuse `main` on this record.
 
+## 7. Add the other half of the contract to the core
+
+Open the pull request written out in
+[core-drift-test.md](core-drift-test.md). It makes the core's own CI fail when a
+change would break archived records.
+
 ## Later
 
 - Open a core pull request that notes in `docs/deployment.md` that records are
