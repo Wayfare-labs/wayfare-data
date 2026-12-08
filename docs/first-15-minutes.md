@@ -54,7 +54,18 @@ head -n 5 testdata/core-window-synthetic/TEST-PRICED.ndjson > bin/try/TEST-PRICE
 This passes with `records=5`. A chain shows that what is in it was not altered,
 not that nothing was cut from the end.
 
-## 4. Make a change
+## 4. Build an archive from the test chains
+
+```sh
+./bin/wfdata ingest -archive bin/archive -source testdata/core-window-synthetic
+./bin/wfdata verify-archive bin/archive
+./bin/wfdata ingest -archive bin/archive -source testdata/core-window-synthetic
+```
+
+The first run adds 30 records. The check lists three chains. The second run adds
+0, because an ingest only adds what the archive does not have.
+
+## 5. Make a change
 
 1. Fork the repository and create a branch.
 2. Write the test first and see it fail.
@@ -76,6 +87,8 @@ may not be redistributed.
 |---|---|---|
 | `cmd/wfdata` | the command | contributors |
 | `internal/corecheck` | verification; the only code that imports the core | maintainer |
+| `internal/archive` | the archive format and its checks | maintainer |
+| `internal/ingest` | what gets added to an archive | maintainer |
 | `testdata/` | synthetic chains and their manifest | maintainer |
 | `.github/workflows/` | CI | maintainer |
 | `docs/` | documentation | contributors, except `adr/` |

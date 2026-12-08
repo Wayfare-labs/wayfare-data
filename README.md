@@ -11,8 +11,9 @@ check it.
 schedule and writes each result into a hash-chained file per corridor. This
 repository is meant to keep a public, append-only copy of those records, with
 tooling to verify it, report its gaps and count how many observations it holds.
-At this commit only the verifier exists: `wfdata verify` checks a directory of
-chain files. The archive, the ingest and the reports are planned.
+What exists: a verifier for chain files, an ingest that adds new records to an
+archive, and a check of a whole archive. What does not: a published archive, a
+scheduled ingest, and the gap and observation reports.
 
 The need, as observed on 2026-12-06 at core `main` `5c6f4fe` and branch
 `automation/measure` `f870473`:
@@ -41,9 +42,9 @@ The commands behind these counts are in the
 
 ## Limitations today
 
-- No archive and no ingest.
-- A pass from `wfdata verify` cannot show that records were cut from the end of
-  a chain.
+- No archive is published and nothing runs the ingest on a schedule.
+- A pass cannot show that records were removed or rewritten unless there is an
+  earlier copy to compare with (`verify-archive -previous`).
 - Test chains are synthetic. Real records are not committed, because they carry
   rates from a provider whose terms forbid redistribution
   ([docs/human-steps.md](docs/human-steps.md)).
@@ -62,8 +63,8 @@ make test
 make verify  # checks the synthetic chains; DIR=path checks your own
 ```
 
-What the verifier checks is listed in
-[docs/archive-format.md](docs/archive-format.md), and what it cannot defend
+What is checked is listed in
+[docs/archive-format.md](docs/archive-format.md), and what cannot be defended
 against in the [threat model](docs/threat-model.md).
 
 ## Relation to the core
