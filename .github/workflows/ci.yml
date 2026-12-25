@@ -98,11 +98,26 @@ jobs:
       - run: go test -run '^$' -fuzz FuzzProvenance -fuzztime 20s ./internal/archive/
       - run: go test -run '^$' -fuzz FuzzIngestAcrossRotations -fuzztime 30s ./internal/ingest/
 
+  analysis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: analysis/.python-version
+      - run: python -m pip install -r analysis/requirements-dev.txt
+      - run: make analysis-lint
+      # As above: no route out, so a test that reaches for the network fails.
+      - run: sudo unshare --net -- env "PATH=$PATH" "HOME=$HOME" make analysis-test
+
   # The one check to mark as required. It runs even when a job it needs has
   # failed, because a skipped required check would count as passing.
   ci-ok:
     if: always()
-    needs: [build-and-test, lint, offline-tests, docs, govulncheck, fuzz]
+    needs: [build-and-test, lint, offline-tests, docs, govulncheck, fuzz, analysis]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

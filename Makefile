@@ -1,4 +1,4 @@
-.PHONY: build test lint verify fixtures drift
+.PHONY: build test lint verify fixtures drift analysis-test analysis-lint
 
 build:
 	go build ./...
@@ -25,3 +25,10 @@ fixtures:
 # Test against another core version without moving the pin: make drift REF=main
 drift:
 	scripts/drift.sh $(REF)
+
+# The Python package. Needs: python -m pip install -r analysis/requirements-dev.txt
+analysis-test:
+	cd analysis && python -m pytest -q
+
+analysis-lint:
+	cd analysis && python -m ruff check . && python -m ruff format --check .

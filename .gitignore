@@ -2,18 +2,20 @@
 /bin/
 *.test
 *.out
-coverage.*
+/coverage.*
 
 # Editor and OS files
 .idea/
 .vscode/
 .DS_Store
 
-# Python caches (analysis/ is planned)
+# Python caches and environments
 __pycache__/
 *.pyc
 .pytest_cache/
 .hypothesis/
+.ruff_cache/
+*.egg-info/
 .venv/
 
 # Staging directories of an interrupted ingest
