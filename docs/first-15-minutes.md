@@ -6,7 +6,7 @@ of sections 1 to 3 with empty Go caches took 154 seconds, downloads included.
 Other systems have not been tried.
 
 From a clean clone to a checked change. You need Git, Make and Go 1.22 or newer.
-`go.mod` asks for Go 1.27.4, and Go fetches it on first use unless you have set
+`go.mod` asks for Go 1.27.5, and Go fetches it on first use unless you have set
 `GOTOOLCHAIN=local`.
 
 ## 1. Get it and run the tests
