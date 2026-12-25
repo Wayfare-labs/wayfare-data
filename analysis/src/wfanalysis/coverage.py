@@ -49,7 +49,9 @@ def coverage(records: list[Record]) -> dict:
         "first_seq": records[0].seq,
         "last_seq": records[-1].seq,
         "missing_seq": [
-            {"from": a.seq + 1, "to": b.seq - 1} for a, b in pairwise(records) if b.seq > a.seq + 1
+            {"from": a + 1, "to": b - 1}
+            for a, b in pairwise([0, *(r.seq for r in records)])
+            if b > a + 1
         ],
         "first_recorded_at": stamp(records[0]),
         "last_recorded_at": stamp(records[-1]),

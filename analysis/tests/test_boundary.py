@@ -5,7 +5,7 @@ from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[1] / "src"
 STDLIB_ALLOWED = {
-    "argparse", "dataclasses", "datetime", "decimal", "json", "math", "pathlib", "re",
+    "argparse", "dataclasses", "datetime", "decimal", "fractions", "json", "math", "pathlib", "re",
     "itertools", "statistics", "sys", "wfanalysis",
 }  # fmt: skip
 WRITERS = {
@@ -39,6 +39,9 @@ def test_never_writes_a_file():
                 continue
             name = getattr(node.func, "attr", getattr(node.func, "id", ""))
             assert name not in WRITERS, f"{path}:{node.lineno} calls {name}"
+            if name == "replace":
+                # Path.replace moves a file. The date method takes only keywords.
+                assert not node.args, f"{path}:{node.lineno} may move a file"
             if name == "open":
                 mode = [a.value for a in node.args if isinstance(a, ast.Constant)]
                 assert mode == ["rb"], f"{path}:{node.lineno} opens a file for more than reading"

@@ -54,11 +54,14 @@ def load(root: Path) -> dict[str, list[Record]]:
         if nested and path.parent.parent.name != path.stem:
             raise LoadError(f"{path}: chain file is under another corridor's directory")
         records = out.setdefault(path.stem, [])
+        before = len(records)
         for record in _read(path):
             if records and record.seq <= records[-1].seq:
                 raise LoadError(f"{path}: seq {record.seq} follows {records[-1].seq}")
             records.append(record)
-    if not any(out.values()):
+        if len(records) == before:
+            raise LoadError(f"{path}: no records")
+    if not out:
         raise LoadError(f"{root}: no records found")
     return out
 
