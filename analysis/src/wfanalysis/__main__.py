@@ -1,4 +1,4 @@
-"""python -m wfanalysis coverage|gaps DIR"""
+"""python -m wfanalysis coverage|gaps|observations DIR"""
 
 import argparse
 import json
@@ -7,8 +7,9 @@ from pathlib import Path
 
 from wfanalysis.coverage import CADENCE, GAP_OVER, coverage, gaps, hours
 from wfanalysis.load import LoadError, load
+from wfanalysis.observations import observations
 
-REPORTS = {"coverage": coverage, "gaps": gaps}
+REPORTS = {"coverage": coverage, "gaps": gaps, "observations": observations}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -19,6 +20,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         corridors = load(args.dir)
+        results = {name: REPORTS[args.report](corridors[name]) for name in sorted(corridors)}
     except LoadError as e:
         print(f"wfanalysis: {e}", file=sys.stderr)
         return 1
@@ -27,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
         "report": args.report,
         "cadence_hours": hours(CADENCE),
         "gap_over_hours": hours(GAP_OVER),
-        "corridors": {name: REPORTS[args.report](corridors[name]) for name in sorted(corridors)},
+        "corridors": results,
     }
     print(json.dumps(report, indent=2))
     return 0
