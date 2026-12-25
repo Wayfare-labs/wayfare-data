@@ -6,7 +6,7 @@ from pathlib import Path
 SOURCE = Path(__file__).resolve().parents[1] / "src"
 STDLIB_ALLOWED = {
     "argparse", "dataclasses", "datetime", "decimal", "json", "math", "pathlib", "re",
-    "statistics", "sys", "wfanalysis",
+    "itertools", "statistics", "sys", "wfanalysis",
 }  # fmt: skip
 WRITERS = {
     "write_text", "write_bytes", "unlink", "rename", "mkdir", "rmdir", "touch",
