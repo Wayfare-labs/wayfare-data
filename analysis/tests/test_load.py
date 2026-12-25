@@ -79,6 +79,13 @@ def test_nothing_to_count_is_an_error(tmp_path):
         load(tmp_path / "missing")
 
 
+def test_one_empty_chain_file_is_an_error_beside_a_good_one(chain):
+    root = chain([make_record(1, T0)])
+    (root / "TEST-B.ndjson").write_text("")
+    with pytest.raises(LoadError, match="TEST-B.ndjson: no records"):
+        load(root)
+
+
 def test_refuses_a_chain_under_another_corridor(tmp_path):
     d = tmp_path / "TEST-B" / "chain-0001"
     d.mkdir(parents=True)

@@ -66,6 +66,10 @@ def test_missing_sequence_numbers_are_listed():
     assert coverage(records)["missing_seq"] == [{"from": 3, "to": 6}]
 
 
+def test_a_chain_that_starts_late_is_missing_its_start():
+    assert coverage([Record(5, T0, "TEST-A", {})])["missing_seq"] == [{"from": 1, "to": 4}]
+
+
 def test_an_erratum_does_not_fill_a_gap():
     records = at(0, 10, 20, corrections={2})
     got = coverage(records)

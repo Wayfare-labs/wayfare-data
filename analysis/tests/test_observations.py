@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from fractions import Fraction
 
 import pytest
 from hypothesis import given
@@ -84,6 +85,18 @@ def test_alternating_noise_earns_no_extra_observations():
     assert got["n_eff"] == got["n"] == 200
 
 
+def test_rounding_never_carries_a_series_over_the_floor():
+    # n_eff is 99.9999997 here.
+    got = floor_loss(series([f"{i + (-1) ** i * 40.6425122:.7f}" for i in range(200)]))
+    assert (got["n_eff"], got["reaches_floor"]) == (99.9, False)
+
+
+def test_readings_a_float_cannot_tell_apart():
+    got = floor_loss(series([f"1.000000000000000{k}" for k in range(4)] * 50))
+    assert got["rho"] < 0
+    assert got["n_eff"] == 200
+
+
 def test_long_does_not_mean_enough():
     # 400 readings of a slow drift: far over the floor in n, far under in n_eff.
     got = floor_loss(series([str(i) for i in range(400)]))
@@ -91,7 +104,7 @@ def test_long_does_not_mean_enough():
     assert got["reaches_floor"] is False
 
 
-@given(st.integers(1, 10_000), st.floats(-1, 1, exclude_max=True))
+@given(st.integers(1, 10_000), st.fractions(-1, Fraction(999, 1000)))
 def test_n_eff_never_exceeds_n(n, rho):
     assert 0 < n_eff(n, rho) <= n
 

@@ -1,11 +1,12 @@
 """How many observations each series holds, and how many they are worth.
 
-n_eff is a statistic, not money: it is the only place here that uses floats.
+The arithmetic is exact, on fractions. Only the printed figures are rounded.
 Nothing in this module says whether a series is moving.
 """
 
 import math
 import re
+from fractions import Fraction
 from itertools import pairwise
 
 from wfanalysis.coverage import GAP_OVER, measurements
@@ -32,7 +33,7 @@ def observations(records: list[Record]) -> dict:
 
 
 def _series(taken: list[Record], superseded: set[int], get) -> dict:
-    points: list[tuple[Record, float]] = []
+    points: list[tuple[Record, Fraction]] = []
     unusable = corrected = 0
     for record in taken:
         if record.seq in superseded:
@@ -46,7 +47,7 @@ def _series(taken: list[Record], superseded: set[int], get) -> dict:
             continue
         if not isinstance(value, str) or not _DECIMAL.fullmatch(value):
             raise LoadError(f"{record.corridor} seq {record.seq}: {value!r} is not a decimal")
-        points.append((record, float(value)))
+        points.append((record, Fraction(value)))
 
     rho, pairs, reason = lag1(points)
     out = {
@@ -61,15 +62,15 @@ def _series(taken: list[Record], superseded: set[int], get) -> dict:
     if rho is None:
         out["reason"] = reason
         return out
-    effective = round(n_eff(len(points), rho), 6)  # drop float noise before rounding down
-    out["rho"] = round(rho, 4)
+    effective = n_eff(len(points), rho)
+    out["rho"] = float(round(rho, 4))
     # Rounded down, so that rounding never carries a series over the floor.
     out["n_eff"] = math.floor(effective * 10) / 10
     out["reaches_floor"] = effective >= FLOOR
     return out
 
 
-def lag1(points: list[tuple[Record, float]]) -> tuple[float | None, int, str]:
+def lag1(points: list[tuple[Record, Fraction]]) -> tuple[Fraction | None, int, str]:
     """Correlation of each value with the next, over neighbours in time only.
 
     Two readings either side of a gap are not one step apart, so that pair is
@@ -82,26 +83,24 @@ def lag1(points: list[tuple[Record, float]]) -> tuple[float | None, int, str]:
         return None, 0, "fewer than 3 usable observations"
     if len(set(values)) == 1:
         return None, 0, "every value is the same, so correlation is undefined"
-    mean = math.fsum(values) / len(values)
-    variance = math.fsum((v - mean) ** 2 for v in values) / len(values)
+    mean = sum(values) / len(values)
+    variance = sum((v - mean) ** 2 for v in values) / len(values)
     for (a, x), (b, y) in pairwise(points):
         apart = b.recorded_at - a.recorded_at
         if apart.total_seconds() > 0 and apart <= GAP_OVER:
             products.append((x - mean) * (y - mean))
     if len(products) < 2:
         return None, len(products), "fewer than 2 pairs of neighbouring observations"
-    if variance == 0 or not math.isfinite(variance):
-        return None, len(products), "the spread is too small or too large to compute"
-    rho = math.fsum(products) / len(products) / variance
+    rho = sum(products) / len(products) / variance
     if rho >= 1:
         return None, len(products), "correlation reaches 1, so n_eff is undefined"
-    return max(rho, -1.0), len(products), ""
+    return max(rho, Fraction(-1)), len(products), ""
 
 
-def n_eff(n: int, rho: float) -> float:
+def n_eff(n: int, rho: Fraction) -> Fraction:
     """n(1 - rho) / (1 + rho), never more than n.
 
     A negative rho would give more than n. It is not credited: on a short
     series it is as likely to be noise, and overstating is the worse mistake.
     """
-    return n * (1 - rho) / (1 + rho) if rho > 0 else float(n)
+    return n * (1 - rho) / (1 + rho) if rho > 0 else Fraction(n)

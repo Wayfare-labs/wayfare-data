@@ -13,7 +13,7 @@ Input the loader would have to guess about stops the run with exit code 1.
 | Field | Meaning |
 |---|---|
 | `corrections` | Errata. Counted in `records`, but not measurements, so they never close a gap. |
-| `missing_seq` | Sequence numbers the files do not hold. |
+| `missing_seq` | Sequence numbers the files do not hold, from 1. A file the core has rotated is missing its start. |
 | `out_of_order` | Measurements stamped earlier than the one before. Reported, never sorted. The median and maximum spacing are then `null`. |
 | `gaps` | Spacings over 12 hours: twice the core's `monitor.DefaultInterval` of 6 hours. |
 
