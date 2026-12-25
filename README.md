@@ -12,8 +12,8 @@ schedule and writes each result into a hash-chained file per corridor. This
 repository is meant to keep a public, append-only copy of those records, with
 tooling to verify it, report its gaps and count how many observations it holds.
 What exists: a verifier for chain files, an ingest that adds new records to an
-archive, and a check of a whole archive. What does not: a published archive, a
-scheduled ingest, and the gap and observation reports.
+archive, a check of a whole archive, and reports of its coverage, gaps and
+observation counts. What does not: a published archive and a scheduled ingest.
 
 The need, as observed on 2026-12-06 at core `main` `5c6f4fe` and branch
 `automation/measure` `f870473`:
@@ -62,6 +62,17 @@ go build ./...
 make test
 make verify  # checks the synthetic chains; DIR=path checks your own
 ```
+
+The reports are a separate Python package, 3.12 or newer, with nothing to
+install:
+
+```sh
+cd analysis
+PYTHONPATH=src python3 -m wfanalysis coverage ../testdata/core-window-synthetic
+```
+
+`gaps` and `observations` work the same way. What each number means, and what it
+does not, is in [docs/analysis.md](docs/analysis.md).
 
 What is checked is listed in
 [docs/archive-format.md](docs/archive-format.md), and what cannot be defended
